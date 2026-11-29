@@ -32,7 +32,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/terminal-dark.svg assets/terminal-light.svg README.md
+          git add assets/terminal-dark.svg assets/terminal-light.svg assets/hearth-dark.svg assets/hearth-light.svg data/hearth.json README.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(profile): sync terminal stats and recent activity"
             git push

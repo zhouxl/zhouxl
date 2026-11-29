@@ -30,11 +30,12 @@ function sanitizeHandle(raw) {
   return cleaned.slice(0, 39) || "visitor";
 }
 
-function getHeatStage(logs) {
-  if (logs >= 100) return { label: "WILDFIRE", scale: 1.14 };
-  if (logs >= 30) return { label: "BLAZING", scale: 1.08 };
-  if (logs >= 10) return { label: "COZY", scale: 1.03 };
-  return { label: "SPARK", scale: 1.0 };
+function getHeatStage(commits1Y, logs) {
+  const fuel = (Number(commits1Y) || 0) + (Number(logs) || 0) * 5;
+  if (fuel >= 500) return { label: "WILDFIRE", scale: 1.16 };
+  if (fuel >= 200) return { label: "BLAZING", scale: 1.10 };
+  if (fuel >= 50) return { label: "COZY", scale: 1.03 };
+  return { label: "SPARK", scale: 0.96 };
 }
 
 const THEMES = {
@@ -84,8 +85,10 @@ const THEMES = {
 
 function renderHearthSvg(mode, state) {
   const t = THEMES[mode];
-  const stage = getHeatStage(state.logs);
+  const commits1Y = Number(state.commits1Y) || 0;
+  const stage = getHeatStage(commits1Y, state.logs);
   const lastLine = `@${state.lastVisitor} ${state.lastAction} · ${state.updatedAt}`;
+  const fuelSubtitle = `Fueled by ${commits1Y} yearly commits &amp; visitor logs.`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="196" viewBox="0 0 960 196" fill="none" role="img" aria-label="Interactive black cat and campfire hearth card">
   <defs>
@@ -195,8 +198,8 @@ function renderHearthSvg(mode, state) {
     </text>
 
     <!-- Heat Stage Pill -->
-    <rect x="520" y="33" width="84" height="22" rx="11" fill="${t.pillBg}" stroke="${t.pillBorder}" stroke-width="1"/>
-    <text x="562" y="47.5" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" letter-spacing="0.5" fill="${t.accent1}">
+    <rect x="520" y="33" width="94" height="22" rx="11" fill="${t.pillBg}" stroke="${t.pillBorder}" stroke-width="1"/>
+    <text x="567" y="47.5" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" letter-spacing="0.5" fill="${t.accent1}">
       ${escapeXml(stage.label)}
     </text>
 
@@ -205,7 +208,7 @@ function renderHearthSvg(mode, state) {
     </text>
 
     <text x="282" y="112" class="mono" font-size="12" fill="${t.textMuted}">
-      Click a button below to leave your mark live.
+      ${fuelSubtitle}
     </text>
 
     <!-- Last Visitor Ticker -->
@@ -241,18 +244,32 @@ function main() {
 
   const action = (process.env.HEARTH_ACTION || "").trim().toLowerCase();
   const actor = sanitizeHandle(process.env.HEARTH_ACTOR || "");
+  const incomingCommits = process.env.HEARTH_COMMITS_1Y;
+  let dirty = false;
+
+  if (incomingCommits !== undefined && incomingCommits !== "" && !Number.isNaN(Number(incomingCommits))) {
+    const nextCommits = Number(incomingCommits);
+    if (state.commits1Y !== nextCommits) {
+      state.commits1Y = nextCommits;
+      dirty = true;
+    }
+  }
 
   if (action === "log") {
     state.logs = (Number(state.logs) || 0) + 1;
     state.lastVisitor = actor;
     state.lastAction = "added a log";
     state.updatedAt = new Date().toISOString().slice(0, 10);
-    fs.writeFileSync(DATA_PATH, `${JSON.stringify(state, null, 2)}\n`, "utf8");
+    dirty = true;
   } else if (action === "pet") {
     state.pets = (Number(state.pets) || 0) + 1;
     state.lastVisitor = actor;
     state.lastAction = "petted the cat";
     state.updatedAt = new Date().toISOString().slice(0, 10);
+    dirty = true;
+  }
+
+  if (dirty) {
     fs.writeFileSync(DATA_PATH, `${JSON.stringify(state, null, 2)}\n`, "utf8");
   }
 
@@ -260,7 +277,9 @@ function main() {
   fs.writeFileSync(path.join(ASSETS_DIR, "hearth-dark.svg"), renderHearthSvg("dark", state), "utf8");
   fs.writeFileSync(path.join(ASSETS_DIR, "hearth-light.svg"), renderHearthSvg("light", state), "utf8");
 
-  console.log(`Hearth rendered (logs=${state.logs}, pets=${state.pets}, last=@${state.lastVisitor})`);
+  console.log(
+    `Hearth rendered (commits1Y=${state.commits1Y || 0}, logs=${state.logs}, pets=${state.pets}, stage=${getHeatStage(state.commits1Y, state.logs).label}, last=@${state.lastVisitor})`
+  );
 }
 
 main();

@@ -7,6 +7,7 @@
  * Zero external npm dependencies (requires Node.js 20+).
  */
 
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -422,6 +423,14 @@ async function main() {
       formatBlogSection(rssPosts)
     );
     fs.writeFileSync(readmePath, readme, "utf8");
+  }
+
+  const hearthScript = path.join(__dirname, "hearth.mjs");
+  if (fs.existsSync(hearthScript)) {
+    execFileSync(process.execPath, [hearthScript], {
+      env: { ...process.env, HEARTH_COMMITS_1Y: String(stats.commits1Y) },
+      stdio: "inherit",
+    });
   }
 
   console.log(
