@@ -1,0 +1,71 @@
+name: Interactive Hearth (Add a Log / Pet the Cat)
+
+on:
+  issues:
+    types: [opened]
+
+concurrency:
+  group: hearth-update
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  interact:
+    if: >-
+      github.event.issue.title == 'hearth:log' ||
+      github.event.issue.title == 'hearth:pet'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Update hearth counter & regenerate SVGs
+        id: hearth
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          HEARTH_ACTOR: ${{ github.event.issue.user.login }}
+        run: |
+          if [ "$ISSUE_TITLE" = "hearth:log" ]; then
+            export HEARTH_ACTION="log"
+          elif [ "$ISSUE_TITLE" = "hearth:pet" ]; then
+            export HEARTH_ACTION="pet"
+          else
+            exit 0
+          fi
+          node scripts/hearth.mjs
+          echo "action=$HEARTH_ACTION" >> "$GITHUB_OUTPUT"
+
+      - name: Commit & push updated hearth assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/hearth.json assets/hearth-dark.svg assets/hearth-light.svg
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(hearth): update interactive campfire & cat counter"
+            git push
+          fi
+
+      - name: Silently label & close issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          HEARTH_ACTION: ${{ steps.hearth.outputs.action }}
+        run: |
+          if [ "$HEARTH_ACTION" = "log" ]; then
+            LABEL="🔥 logged"
+            COLOR="FF7B54"
+          else
+            LABEL="🐾 petted"
+            COLOR="BC8CFF"
+          fi
+          gh label create "$LABEL" --color "$COLOR" --force >/dev/null 2>&1 || true
+          gh issue edit "$ISSUE_NUMBER" --add-label "$LABEL"
+          gh issue close "$ISSUE_NUMBER" --reason completed

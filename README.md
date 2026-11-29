@@ -68,3 +68,25 @@
     </picture>
   </div>
 </details>
+
+---
+
+### The Hearth
+
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/hearth-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/hearth-light.svg" />
+    <img alt="Interactive black cat and campfire hearth" src="./assets/hearth-dark.svg" width="100%" />
+  </picture>
+</div>
+
+<p align="center">
+  <a href="https://github.com/zhouxl/zhouxl/issues/new?title=hearth%3Alog&body=Adding+a+log+to+the+campfire+%F0%9F%94%A5%0A%0AClick+%22Submit+new+issue%22+below%2C+then+head+back+to+https%3A%2F%2Fgithub.com%2Fzhouxl+in+~15s+(auto-closed+silently).">
+    <img src="https://img.shields.io/badge/🔥%20Add%20a%20Log-Keep%20it%20warm-FF7B54?style=for-the-badge&labelColor=181D27" alt="Add a Log" />
+  </a>
+  &nbsp;
+  <a href="https://github.com/zhouxl/zhouxl/issues/new?title=hearth%3Apet&body=Giving+the+black+cat+a+pet+%F0%9F%90%BE%0A%0AClick+%22Submit+new+issue%22+below%2C+then+head+back+to+https%3A%2F%2Fgithub.com%2Fzhouxl+in+~15s+(auto-closed+silently).">
+    <img src="https://img.shields.io/badge/🐾%20Pet%20the%20Cat-Say%20hi-BC8CFF?style=for-the-badge&labelColor=181D27" alt="Pet the Cat" />
+  </a>
+</p>
