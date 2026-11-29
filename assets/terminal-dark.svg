@@ -171,7 +171,7 @@
       <!-- Stat Card 1 -->
       <rect x="316" y="280" width="144" height="58" rx="8" fill="#171C26" stroke="#262E3D" stroke-width="1"/>
       <text x="330" y="301" class="mono" font-size="10.5" fill="#6E7681">COMMITS (1Y)</text>
-      <text x="330" y="325" class="mono" font-size="18" font-weight="700" fill="#3FB950">331</text>
+      <text x="330" y="325" class="mono" font-size="18" font-weight="700" fill="#3FB950">4248</text>
 
       <!-- Stat Card 2 -->
       <rect x="472" y="280" width="176" height="58" rx="8" fill="#171C26" stroke="#262E3D" stroke-width="1"/>
