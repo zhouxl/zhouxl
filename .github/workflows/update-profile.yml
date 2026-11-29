@@ -1,0 +1,39 @@
+name: Update Profile Terminal & Activity
+
+on:
+  schedule:
+    # Daily at 02:00 UTC (10:00 UTC+8)
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Update terminal SVGs and README activity
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_USERNAME: ${{ github.repository_owner }}
+          BLOG_RSS_URL: ${{ vars.BLOG_RSS_URL }}
+        run: node scripts/update-profile.mjs
+
+      - name: Commit & push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/terminal-dark.svg assets/terminal-light.svg README.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(profile): sync terminal stats and recent activity"
+            git push
+          fi
