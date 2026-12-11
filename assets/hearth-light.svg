@@ -123,14 +123,14 @@
     <rect x="282" y="132" width="366" height="32" rx="8" fill="#F6F8FA" stroke="#D8DEE6" stroke-width="1"/>
     <text x="296" y="152" class="mono" font-size="11.5">
       <tspan fill="#1A7F37" font-weight="700">●</tspan>
-      <tspan fill="#57606A"> @zhouxl lit the first spark · 2026-11-29</tspan>
+      <tspan fill="#57606A"> @lmcmz added a log · 2026-12-11</tspan>
     </text>
 
     <!-- Right Stat Tiles -->
     <!-- Tile 1: Logs Added -->
     <rect x="676" y="36" width="120" height="92" rx="10" fill="#F6F8FA" stroke="#D8DEE6" stroke-width="1"/>
     <text x="692" y="60" class="mono" font-size="10.5" font-weight="600" fill="#6E7781">LOGS ADDED</text>
-    <text x="692" y="102" class="mono" font-size="30" font-weight="700" fill="#E05A2B">1</text>
+    <text x="692" y="102" class="mono" font-size="30" font-weight="700" fill="#E05A2B">2</text>
 
     <!-- Tile 2: Cat Pets -->
     <rect x="808" y="36" width="120" height="92" rx="10" fill="#F6F8FA" stroke="#D8DEE6" stroke-width="1"/>
